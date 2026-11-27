@@ -1,0 +1,29 @@
+# Render Blueprint: creates the web service and a free Postgres database together.
+services:
+  - type: web
+    name: mangalam-chit
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"          # adds 10 fictional sample members on first start; set to 0 to disable
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false          # Render will ask you to type this when you create the blueprint
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mangalam-db
+          property: connectionString
+
+databases:
+  - name: mangalam-db
+    plan: free

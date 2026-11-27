@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% macro field(name, label, type="text", hint="", maxlen=none, pattern=none, ph="") %}
+<div class="f {% if errors.get(name) %}bad{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ v.get(name,'') }}"
+         {% if maxlen %}maxlength="{{ maxlen }}"{% endif %} {% if pattern %}pattern="{{ pattern }}"{% endif %}
+         placeholder="{{ ph }}" autocomplete="off">
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<em>{{ errors[name] }}</em>{% endif %}
+</div>
+{% endmacro %}
+{% macro select(name, label, options) %}
+<div class="f {% if errors.get(name) %}bad{% endif %}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}">
+    <option value="">-- Select --</option>
+    {% for o in options %}<option value="{{ o }}" {% if v.get(name)==o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+  {% if errors.get(name) %}<em>{{ errors[name] }}</em>{% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1>Chit Fund Registration</h1>
+<p class="muted">All fields marked are mandatory. Your information is used only for KYC and chit administration.</p>
+
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <fieldset>
+    <legend>1. Choose your chit</legend>
+    <div class="f {% if errors.get('group_id') %}bad{% endif %}">
+      <label for="group_id">Chit group</label>
+      <select id="group_id" name="group_id">
+        <option value="">-- Select --</option>
+        {% for g in groups %}
+        <option value="{{ g.id }}" {% if v.get('group_id')==g.id|string %}selected{% endif %}>
+          {{ g.name }} &mdash; &#8377;{{ "{:,}".format(g.monthly_contribution) }}/month x {{ g.duration_months }}
+        </option>
+        {% endfor %}
+      </select>
+      {% if errors.get('group_id') %}<em>{{ errors['group_id'] }}</em>{% endif %}
+    </div>
+    {{ select("purpose", "Purpose of joining", purposes) }}
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Personal details</legend>
+    <div class="row">
+      {{ field("full_name", "Full name (as per PAN)", maxlen=80) }}
+      {{ field("father_name", "Father / Spouse name", maxlen=80) }}
+    </div>
+    <div class="row">
+      {{ field("dob", "Date of birth", type="date") }}
+      {{ select("gender", "Gender", ["Male","Female","Other"]) }}
+      {{ select("marital_status", "Marital status", ["Single","Married","Widowed","Divorced"]) }}
+    </div>
+    <div class="row">
+      {{ field("phone", "Mobile number", maxlen=10, ph="9876543210", hint="10 digits, starts with 6-9") }}
+      {{ field("email", "Email (optional)", type="email", maxlen=120) }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Address</legend>
+    {{ field("address", "Residential address", maxlen=250, hint="House no., street, area (min 10 characters)") }}
+    <div class="row">
+      {{ field("city", "City / Town", maxlen=60) }}
+      {{ select("state", "State", states) }}
+      {{ field("pincode", "PIN code", maxlen=6) }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. KYC &amp; income</legend>
+    <div class="row">
+      {{ field("pan", "PAN number", maxlen=10, ph="ABCDE1234F") }}
+      {{ field("aadhaar_last4", "Aadhaar (last 4 digits only)", maxlen=4, hint="We never collect the full Aadhaar number") }}
+    </div>
+    <div class="row">
+      {{ select("occupation", "Occupation", occupations) }}
+      {{ field("employer", "Employer / business name (optional)", maxlen=100) }}
+      {{ field("monthly_income", "Monthly income (&#8377;)"|safe, type="number", hint="Contribution must not exceed 50% of income") }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Nominee</legend>
+    <div class="row">
+      {{ field("nominee_name", "Nominee name", maxlen=80) }}
+      {{ select("nominee_relation", "Relationship", relations) }}
+      {{ field("nominee_phone", "Nominee mobile", maxlen=10) }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>6. Guarantor</legend>
+    <div class="row">
+      {{ field("guarantor_name", "Guarantor name", maxlen=80) }}
+      {{ field("guarantor_phone", "Guarantor mobile", maxlen=10) }}
+    </div>
+    {{ field("guarantor_address", "Guarantor address", maxlen=250) }}
+  </fieldset>
+
+  <fieldset>
+    <legend>7. Bank details (for prize money payout)</legend>
+    <div class="row">
+      {{ field("bank_name", "Bank name", maxlen=80) }}
+      {{ field("account_number", "Account number", maxlen=18) }}
+      {{ field("ifsc", "IFSC code", maxlen=11, ph="SBIN0001234") }}
+    </div>
+  </fieldset>
+
+  <div class="f {% if errors.get('consent') %}bad{% endif %}">
+    <label class="check">
+      <input type="checkbox" name="consent" value="1" {% if request.form.get('consent') %}checked{% endif %}>
+      I declare that the information provided is true and I agree to the chit terms and conditions.
+    </label>
+    {% if errors.get('consent') %}<em>{{ errors['consent'] }}</em>{% endif %}
+  </div>
+
+  <button class="btn" type="submit">Submit registration</button>
+</form>
+{% endblock %}

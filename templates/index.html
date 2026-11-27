@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Save together. Grow together.</h1>
+  <p>{{ BRAND }} runs transparent, registered chit groups. Pick a plan, complete your KYC registration and join a group of trusted members.</p>
+  <a class="btn" href="{{ url_for('register') }}">Register for a chit</a>
+</section>
+
+<h2>Open chit plans</h2>
+<div class="grid">
+  {% for g in groups %}
+  <div class="card">
+    <h3>{{ g.name }}</h3>
+    <p class="big">&#8377;{{ "{:,}".format(g.total_value) }}</p>
+    <ul class="kv">
+      <li><span>Monthly contribution</span><b>&#8377;{{ "{:,}".format(g.monthly_contribution) }}</b></li>
+      <li><span>Duration</span><b>{{ g.duration_months }} months</b></li>
+      <li><span>Starts</span><b>{{ g.start_date }}</b></li>
+      <li><span>Seats filled</span><b>{{ g.filled }} / {{ g.member_limit }}</b></li>
+    </ul>
+    <progress max="{{ g.member_limit }}" value="{{ g.filled }}"></progress>
+    <span class="tag {{ g.status|lower }}">{{ g.status }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>How it works</h2>
+<ol class="steps">
+  <li><b>Register</b> with personal, KYC, nominee, guarantor and bank details.</li>
+  <li><b>Verification</b> by our team (PENDING &rarr; VERIFIED).</li>
+  <li><b>Monthly auction</b> once the group is full; members contribute every month.</li>
+  <li><b>Receive the prize money</b> when your ticket wins, or the dividend share.</li>
+</ol>
+{% endblock %}

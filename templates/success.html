@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Registered{% endblock %}
+{% block content %}
+<div class="card center">
+  <h1>Registration received</h1>
+  <p>Your reference number is</p>
+  <p class="big">{{ ref }}</p>
+  <p class="muted">Your KYC is now <b>PENDING</b>. Our team will verify your details shortly.</p>
+  <a class="btn" href="{{ url_for('index') }}">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Logo">
+  <circle cx="32" cy="32" r="30" fill="#0b5d4b"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#f2b84b" stroke-width="1.5" stroke-dasharray="2 3.2"/>
+  <g fill="#f2b84b">
+    <circle cx="32" cy="5.5" r="3"/><circle cx="57.2" cy="23.8" r="3"/><circle cx="47.6" cy="53.4" r="3"/>
+    <circle cx="16.4" cy="53.4" r="3"/><circle cx="6.8" cy="23.8" r="3"/>
+  </g>
+  <g fill="none" stroke="#f2b84b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 20H41"/><path d="M23 27H41"/>
+    <path d="M25 20H31C38 20 38 34 31 34H25L37 46"/>
+  </g>
+</svg>

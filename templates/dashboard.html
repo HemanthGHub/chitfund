@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Members dashboard</h1>
+
+<div class="stats">
+  <div class="stat"><span>Total members</span><b>{{ stats.members }}</b></div>
+  <div class="stat"><span>KYC pending</span><b>{{ stats.pending }}</b></div>
+  <div class="stat"><span>KYC verified</span><b>{{ stats.verified }}</b></div>
+  <div class="stat"><span>Monthly collection (planned)</span><b>&#8377;{{ "{:,}".format(stats.monthly) }}</b></div>
+</div>
+
+<h2>Chit groups</h2>
+<table>
+  <thead><tr><th>Group</th><th>Value</th><th>Monthly</th><th>Months</th><th>Seats</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for g in groups %}
+    <tr><td>{{ g.name }}</td><td>&#8377;{{ "{:,}".format(g.total_value) }}</td>
+        <td>&#8377;{{ "{:,}".format(g.monthly_contribution) }}</td><td>{{ g.duration_months }}</td>
+        <td>{{ g.filled }} / {{ g.member_limit }}</td><td><span class="tag {{ g.status|lower }}">{{ g.status }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Registered members</h2>
+<form method="get" class="filters">
+  <input name="q" value="{{ q }}" placeholder="Search name, phone, city" maxlength="60">
+  <select name="group">
+    <option value="">All groups</option>
+    {% for g in groups %}<option value="{{ g.id }}" {% if sel_group==g.id|string %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Any KYC status</option>
+    {% for s in ["PENDING","VERIFIED","REJECTED"] %}<option value="{{ s }}" {% if sel_status==s %}selected{% endif %}>{{ s.title() }}</option>{% endfor %}
+  </select>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+
+<table>
+  <thead><tr><th>Ref</th><th>Name</th><th>Phone</th><th>City</th><th>PAN</th><th>Group</th><th>KYC</th><th>Registered</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td>SC{{ "%06d"|format(m.id) }}</td><td>{{ m.full_name }}</td><td>{{ m.phone }}</td><td>{{ m.city }}</td>
+      <td>{{ m.pan[:2] }}XXXX{{ m.pan[-4:] }}</td><td>{{ m.group_name }}</td>
+      <td><span class="tag {{ m.kyc_status|lower }}">{{ m.kyc_status }}</span></td>
+      <td>{{ m.created_at[:10] }}</td>
+      <td><a href="{{ url_for('member', mid=m.id) }}">View</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">No members found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
